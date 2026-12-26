@@ -4,6 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090810">
+
 <title>GGBYTE AI</title>
 
 <style>
@@ -28,6 +30,9 @@ header {
   padding: 0 20px;
   border-bottom: 1px solid #292039;
   background: #100d19;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 .logo {
@@ -51,7 +56,7 @@ header {
 main {
   max-width: 650px;
   margin: auto;
-  padding: 25px 17px 130px;
+  padding: 25px 17px 145px;
 }
 
 .welcome {
@@ -72,7 +77,7 @@ main {
 }
 
 h1 {
-  font-size: 27px;
+  font-size: 26px;
   margin-bottom: 10px;
 }
 
@@ -132,6 +137,8 @@ h1 {
   font-size: 14px;
   line-height: 1.6;
   max-width: 90%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .bot {
@@ -152,6 +159,7 @@ h1 {
   width: 100%;
   padding: 15px;
   background: linear-gradient(transparent,#090810 18%);
+  z-index: 20;
 }
 
 .input-area {
@@ -192,6 +200,10 @@ input::placeholder {
   cursor: pointer;
 }
 
+#send:disabled {
+  opacity: 0.5;
+}
+
 footer {
   text-align: center;
   color: #655c70;
@@ -205,7 +217,7 @@ footer {
 
 <header>
   <div class="logo">GGBYTE <span>AI</span></div>
-  <div class="status">● ONLINE</div>
+  <div class="status" id="status">● PRONTA</div>
 </header>
 
 <main>
@@ -217,29 +229,36 @@ footer {
   </section>
 
   <section class="tools">
-    <button class="tool active" onclick="changeMode('chat',this)">
+
+    <button class="tool active"
+      onclick="changeMode('chat',this)">
       <span class="emoji">💬</span>
       <strong>Chat</strong>
       <small>Conversar</small>
     </button>
 
-    <button class="tool" onclick="changeMode('image',this)">
+    <button class="tool"
+      onclick="changeMode('image',this)">
       <span class="emoji">🎨</span>
       <strong>Imagens</strong>
       <small>Criar artes</small>
     </button>
 
-    <button class="tool" onclick="changeMode('code',this)">
+    <button class="tool"
+      onclick="changeMode('code',this)">
       <span class="emoji">💻</span>
       <strong>Código</strong>
       <small>Criar scripts</small>
     </button>
+
   </section>
 
   <section id="chat">
     <div class="message bot">
-      👋 Olá! Sou sua assistente pessoal. 
-      Escolha uma ferramenta e me diga o que deseja fazer!
+      👋 Olá! Sou a GGBYTE AI.
+
+      Já estou pronta para conversar.
+      O que vamos criar hoje?
     </div>
   </section>
 
@@ -247,14 +266,25 @@ footer {
 
 <div class="composer">
   <div class="input-area">
-    <input id="prompt" placeholder="Converse comigo..." />
+    <input
+      id="prompt"
+      placeholder="Converse comigo..."
+      autocomplete="off"
+    >
+
     <button id="send" onclick="sendMessage()">➤</button>
   </div>
-  <footer>GGBYTE AI • Versão 0.1 • Protótipo</footer>
+
+  <footer>GGBYTE AI • Versão 0.2</footer>
 </div>
 
 <script>
+
+// CONFIGURAÇÃO DO SERVIDOR
+const API_URL = "COLE_AQUI_SEU_LINK_EXEC";
+
 let mode = "chat";
+let busy = false;
 
 const prompts = {
   chat: "Converse comigo...",
@@ -262,6 +292,7 @@ const prompts = {
   code: "Descreva o script que deseja criar..."
 };
 
+// TROCAR FERRAMENTA
 function changeMode(newMode, button) {
   mode = newMode;
 
@@ -273,37 +304,128 @@ function changeMode(newMode, button) {
 
   document.getElementById("prompt").placeholder =
     prompts[mode];
+
+  const welcome = {
+    chat: "Modo conversa ativado.",
+    image: "Modo imagens selecionado. A geração será integrada em uma próxima etapa.",
+    code: "Modo programação ativado. Posso ajudar a criar e explicar scripts."
+  };
+
+  document.getElementById("status").textContent =
+    "● " + mode.toUpperCase();
 }
 
-function sendMessage() {
-  const input = document.getElementById("prompt");
+// ADICIONAR MENSAGEM
+function addMessage(text, type) {
   const chat = document.getElementById("chat");
+  const message = document.createElement("div");
+
+  message.className = "message " + type;
+  message.textContent = text;
+
+  chat.appendChild(message);
+
+  window.scrollTo({
+    top: document.body.scrollHeight,
+    behavior: "smooth"
+  });
+
+  return message;
+}
+
+// ENVIAR MENSAGEM PARA O GEMINI
+async function sendMessage() {
+  if (busy) return;
+
+  const input = document.getElementById("prompt");
+  const button = document.getElementById("send");
+
   const value = input.value.trim();
 
   if (!value) return;
 
-  const user = document.createElement("div");
-  user.className = "message user";
-  user.textContent = value;
-  chat.appendChild(user);
+  if (API_URL === "https://script.google.com/macros/s/AKfycbydS4lX-Vqx9nNkfpNGvQh_W36PIUqZ0pHtwDt4w67Es4ZJPbUC6xPAyWwfe4R9Fm9C/exec") {
+    addMessage("Configure o endereço do servidor primeiro.", "bot");
+    return;
+  }
 
-  const bot = document.createElement("div");
-  bot.className = "message bot";
-  bot.textContent =
-    "Recebi sua solicitação! A interface está funcionando. " +
-    "Ainda precisamos conectar o modelo de IA para executar essa tarefa.";
-
-  chat.appendChild(bot);
+  addMessage(value, "user");
 
   input.value = "";
-  window.scrollTo(0, document.body.scrollHeight);
+  busy = true;
+  button.disabled = true;
+
+  document.getElementById("status").textContent =
+    "● PENSANDO";
+
+  const bot = addMessage("Pensando...", "bot");
+
+  try {
+    let message = value;
+
+    if (mode === "code") {
+      message =
+        "Você é especialista em programação de jogos. " +
+        "Crie scripts funcionais, explique o código e indique a linguagem adequada. Pedido: " +
+        value;
+    }
+
+    if (mode === "image") {
+      message =
+        "Ajude o usuário a elaborar um prompt detalhado para geração de imagens. Pedido: " +
+        value;
+    }
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        message: message
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("Erro HTTP " + response.status);
+    }
+
+    const result = await response.json();
+
+    if (!result.success) {
+      throw new Error(result.error || "Erro na IA.");
+    }
+
+    bot.textContent = result.answer;
+
+    document.getElementById("status").textContent =
+      "● ONLINE";
+
+  } catch (error) {
+    bot.textContent =
+      "Não consegui conectar com o servidor.\n\n" +
+      error.message;
+
+    document.getElementById("status").textContent =
+      "● ERRO";
+  }
+
+  busy = false;
+  button.disabled = false;
+
+  input.focus();
 }
 
+// ENVIAR COM ENTER
 document.getElementById("prompt").addEventListener(
-  "keydown", function(event) {
-    if (event.key === "Enter") sendMessage();
+  "keydown",
+  function(event) {
+    if (event.key === "Enter") {
+      sendMessage();
+    }
   }
 );
+
 </script>
 
 </body>
