@@ -1,0 +1,2 @@
+# GGBYTEAI
+Inteligência artificial
