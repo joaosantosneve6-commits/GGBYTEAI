@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090810">
-
 <title>GGBYTE AI</title>
 
 <style>
@@ -222,66 +221,61 @@ footer {
 
 <main>
 
-  <section class="welcome">
-    <div class="brain">✦</div>
-    <h1>Olá, eu sou a GGBYTE AI.</h1>
-    <p>Sua inteligência. Suas ideias. Sem limites.</p>
-  </section>
+<section class="welcome">
+  <div class="brain">✦</div>
+  <h1>Olá, eu sou a GGBYTE AI.</h1>
+  <p>Sua inteligência. Suas ideias. Sem limites.</p>
+</section>
 
-  <section class="tools">
+<section class="tools">
 
-    <button class="tool active"
-      onclick="changeMode('chat',this)">
-      <span class="emoji">💬</span>
-      <strong>Chat</strong>
-      <small>Conversar</small>
-    </button>
+<button class="tool active" onclick="changeMode('chat',this)">
+  <span class="emoji">💬</span>
+  <strong>Chat</strong>
+  <small>Conversar</small>
+</button>
 
-    <button class="tool"
-      onclick="changeMode('image',this)">
-      <span class="emoji">🎨</span>
-      <strong>Imagens</strong>
-      <small>Criar artes</small>
-    </button>
+<button class="tool" onclick="changeMode('image',this)">
+  <span class="emoji">🎨</span>
+  <strong>Imagens</strong>
+  <small>Criar artes</small>
+</button>
 
-    <button class="tool"
-      onclick="changeMode('code',this)">
-      <span class="emoji">💻</span>
-      <strong>Código</strong>
-      <small>Criar scripts</small>
-    </button>
+<button class="tool" onclick="changeMode('code',this)">
+  <span class="emoji">💻</span>
+  <strong>Código</strong>
+  <small>Criar scripts</small>
+</button>
 
-  </section>
+</section>
 
-  <section id="chat">
-    <div class="message bot">
-      👋 Olá! Sou a GGBYTE AI.
+<section id="chat">
+  <div class="message bot">
+    👋 Olá! Sou a GGBYTE AI.
 
-      Já estou pronta para conversar.
-      O que vamos criar hoje?
-    </div>
-  </section>
+    Já estou pronta para conversar.
+    O que vamos criar hoje?
+  </div>
+</section>
 
 </main>
 
 <div class="composer">
   <div class="input-area">
-    <input
-      id="prompt"
+    <input id="prompt"
       placeholder="Converse comigo..."
-      autocomplete="off"
-    >
+      autocomplete="off">
 
     <button id="send" onclick="sendMessage()">➤</button>
   </div>
 
-  <footer>GGBYTE AI • Versão 0.2</footer>
+  <footer>GGBYTE AI • Versão 0.3</footer>
 </div>
 
 <script>
 
 // CONFIGURAÇÃO DO SERVIDOR
-const API_URL = "COLE_AQUI_SEU_LINK_EXEC";
+const API_URL = "https://script.google.com/macros/s/AKfycbydS4lX-Vqx9nNkfpNGvQh_W36PIUqZ0pHtwDt4w67Es4ZJPbUC6xPAyWwfe4R9Fm9C/exec";
 
 let mode = "chat";
 let busy = false;
@@ -305,12 +299,6 @@ function changeMode(newMode, button) {
   document.getElementById("prompt").placeholder =
     prompts[mode];
 
-  const welcome = {
-    chat: "Modo conversa ativado.",
-    image: "Modo imagens selecionado. A geração será integrada em uma próxima etapa.",
-    code: "Modo programação ativado. Posso ajudar a criar e explicar scripts."
-  };
-
   document.getElementById("status").textContent =
     "● " + mode.toUpperCase();
 }
@@ -333,7 +321,7 @@ function addMessage(text, type) {
   return message;
 }
 
-// ENVIAR MENSAGEM PARA O GEMINI
+// ENVIAR MENSAGEM
 async function sendMessage() {
   if (busy) return;
 
@@ -344,7 +332,7 @@ async function sendMessage() {
 
   if (!value) return;
 
-  if (API_URL === "https://script.google.com/macros/s/AKfycbydS4lX-Vqx9nNkfpNGvQh_W36PIUqZ0pHtwDt4w67Es4ZJPbUC6xPAyWwfe4R9Fm9C/exec") {
+  if (API_URL === "COLE_AQUI_SEU_LINK_EXEC") {
     addMessage("Configure o endereço do servidor primeiro.", "bot");
     return;
   }
@@ -403,8 +391,7 @@ async function sendMessage() {
 
   } catch (error) {
     bot.textContent =
-      "Não consegui conectar com o servidor.\n\n" +
-      error.message;
+      "Erro de conexão:\n" + error.message;
 
     document.getElementById("status").textContent =
       "● ERRO";
@@ -412,7 +399,6 @@ async function sendMessage() {
 
   busy = false;
   button.disabled = false;
-
   input.focus();
 }
 
