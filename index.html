@@ -269,7 +269,7 @@ footer {
     <button id="send" onclick="sendMessage()">➤</button>
   </div>
 
-  <footer>GGBYTE AI • Versão 0.3</footer>
+  <footer>GGBYTE AI • Versão 0.4</footer>
 </div>
 
 <script>
@@ -279,6 +279,9 @@ const API_URL = "https://script.google.com/macros/s/AKfycbydS4lX-Vqx9nNkfpNGvQh_
 
 let mode = "chat";
 let busy = false;
+
+// HISTÓRICO DA CONVERSA
+let history = [];
 
 const prompts = {
   chat: "Converse comigo...",
@@ -337,6 +340,8 @@ async function sendMessage() {
     return;
   }
 
+  const currentMode = mode;
+
   addMessage(value, "user");
 
   input.value = "";
@@ -351,14 +356,14 @@ async function sendMessage() {
   try {
     let message = value;
 
-    if (mode === "code") {
+    if (currentMode === "code") {
       message =
         "Você é especialista em programação de jogos. " +
         "Crie scripts funcionais, explique o código e indique a linguagem adequada. Pedido: " +
         value;
     }
 
-    if (mode === "image") {
+    if (currentMode === "image") {
       message =
         "Ajude o usuário a elaborar um prompt detalhado para geração de imagens. Pedido: " +
         value;
@@ -370,7 +375,8 @@ async function sendMessage() {
         "Content-Type": "text/plain;charset=utf-8"
       },
       body: JSON.stringify({
-        message: message
+        message: message,
+        history: history.slice(-20)
       })
     });
 
@@ -384,7 +390,22 @@ async function sendMessage() {
       throw new Error(result.error || "Erro na IA.");
     }
 
+    // MOSTRAR RESPOSTA
     bot.textContent = result.answer;
+
+    // SALVAR CONVERSA NO HISTÓRICO
+    history.push({
+      role: "user",
+      text: message
+    });
+
+    history.push({
+      role: "model",
+      text: result.answer
+    });
+
+    // MANTER SOMENTE AS ÚLTIMAS 20 MENSAGENS
+    history = history.slice(-20);
 
     document.getElementById("status").textContent =
       "● ONLINE";
