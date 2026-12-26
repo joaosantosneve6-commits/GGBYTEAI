@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GGBYTE AI</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #090810;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid #292039;
+  background: #100d19;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.logo span {
+  color: #a855f7;
+}
+
+.status {
+  font-size: 11px;
+  color: #b58ae7;
+  background: #241437;
+  padding: 8px 12px;
+  border-radius: 20px;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 25px 17px 130px;
+}
+
+.welcome {
+  text-align: center;
+  margin: 30px 0;
+}
+
+.brain {
+  width: 75px;
+  height: 75px;
+  margin: auto auto 18px;
+  border-radius: 24px;
+  background: linear-gradient(135deg,#7925c7,#b35cff);
+  display: grid;
+  place-items: center;
+  font-size: 36px;
+  box-shadow: 0 0 35px #852bba55;
+}
+
+h1 {
+  font-size: 27px;
+  margin-bottom: 10px;
+}
+
+.welcome p {
+  color: #96909f;
+  font-size: 14px;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  margin: 30px 0;
+}
+
+.tool {
+  background: #171321;
+  border: 1px solid #30223e;
+  border-radius: 15px;
+  padding: 17px 5px;
+  color: white;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tool.active {
+  border-color: #a855f7;
+  background: #251532;
+}
+
+.tool .emoji {
+  font-size: 25px;
+  display: block;
+  margin-bottom: 9px;
+}
+
+.tool strong {
+  font-size: 12px;
+}
+
+.tool small {
+  display: block;
+  color: #92899e;
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+#chat {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.message {
+  padding: 14px;
+  border-radius: 15px;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 90%;
+}
+
+.bot {
+  background: #191422;
+  border: 1px solid #30223e;
+  align-self: flex-start;
+}
+
+.user {
+  background: #54228a;
+  align-self: flex-end;
+}
+
+.composer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(transparent,#090810 18%);
+}
+
+.input-area {
+  max-width: 650px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  background: #191422;
+  border: 1px solid #49315f;
+  border-radius: 17px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 14px;
+  padding: 8px 4px;
+}
+
+input::placeholder {
+  color: #81788e;
+}
+
+#send {
+  background: #9239d1;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+footer {
+  text-align: center;
+  color: #655c70;
+  font-size: 10px;
+  padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">GGBYTE <span>AI</span></div>
+  <div class="status">● ONLINE</div>
+</header>
+
+<main>
+
+  <section class="welcome">
+    <div class="brain">✦</div>
+    <h1>Olá, eu sou a GGBYTE AI.</h1>
+    <p>Sua inteligência. Suas ideias. Sem limites.</p>
+  </section>
+
+  <section class="tools">
+    <button class="tool active" onclick="changeMode('chat',this)">
+      <span class="emoji">💬</span>
+      <strong>Chat</strong>
+      <small>Conversar</small>
+    </button>
+
+    <button class="tool" onclick="changeMode('image',this)">
+      <span class="emoji">🎨</span>
+      <strong>Imagens</strong>
+      <small>Criar artes</small>
+    </button>
+
+    <button class="tool" onclick="changeMode('code',this)">
+      <span class="emoji">💻</span>
+      <strong>Código</strong>
+      <small>Criar scripts</small>
+    </button>
+  </section>
+
+  <section id="chat">
+    <div class="message bot">
+      👋 Olá! Sou sua assistente pessoal. 
+      Escolha uma ferramenta e me diga o que deseja fazer!
+    </div>
+  </section>
+
+</main>
+
+<div class="composer">
+  <div class="input-area">
+    <input id="prompt" placeholder="Converse comigo..." />
+    <button id="send" onclick="sendMessage()">➤</button>
+  </div>
+  <footer>GGBYTE AI • Versão 0.1 • Protótipo</footer>
+</div>
+
+<script>
+let mode = "chat";
+
+const prompts = {
+  chat: "Converse comigo...",
+  image: "Descreva a imagem que deseja criar...",
+  code: "Descreva o script que deseja criar..."
+};
+
+function changeMode(newMode, button) {
+  mode = newMode;
+
+  document.querySelectorAll(".tool").forEach(el => {
+    el.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  document.getElementById("prompt").placeholder =
+    prompts[mode];
+}
+
+function sendMessage() {
+  const input = document.getElementById("prompt");
+  const chat = document.getElementById("chat");
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  const user = document.createElement("div");
+  user.className = "message user";
+  user.textContent = value;
+  chat.appendChild(user);
+
+  const bot = document.createElement("div");
+  bot.className = "message bot";
+  bot.textContent =
+    "Recebi sua solicitação! A interface está funcionando. " +
+    "Ainda precisamos conectar o modelo de IA para executar essa tarefa.";
+
+  chat.appendChild(bot);
+
+  input.value = "";
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+document.getElementById("prompt").addEventListener(
+  "keydown", function(event) {
+    if (event.key === "Enter") sendMessage();
+  }
+);
+</script>
+
+</body>
+</html>
